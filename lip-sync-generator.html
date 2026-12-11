@@ -379,6 +379,65 @@ select, input[type=text], input[type=number]{
 .btn.icon{width:36px; height:36px; padding:0; flex:none; border-radius:8px}
 .btn.icon svg{display:block}
 
+/* ---------- animated icons ----------
+   Small line icons that each make one movement that says what the button does:
+   the undo arrow swings back, the flip icon mirrors itself, the upload arrow
+   nudges up. They play once when the pointer moves over a button or keyboard
+   focus lands on it, and again when the thing they stand for happens (a tab
+   opening, an export finishing). Nothing loops except while a file is being
+   dragged over the drop zone. The new shapes are from Lucide (lucide.dev, ISC
+   licence; see THIRD-PARTY-NOTICES.md); the app's own drawn icons keep their
+   shapes and just gain the movement. The reduced-motion rule at the end of this
+   sheet switches all of it off for anyone who asked their system for less
+   motion. */
+svg.ic:not([width]){width:1.15em; height:1.15em; vertical-align:-.2em; flex:none}
+.ic{overflow:visible}
+.ic .m{transform-box:view-box; transform-origin:12px 12px}
+.ic[data-o=top] .m{transform-origin:12px 2px}
+.ic[data-o=bottom] .m{transform-origin:12px 22px}
+.ic[data-o=part] .m{transform-box:fill-box; transform-origin:center}
+.ic[data-a=draw]{--k:ic-draw; --t:.9s; --e:ease-out; --s:.12s}
+.ic[data-a=spin]{--k:ic-spin; --t:1s; --e:cubic-bezier(.6,0,.3,1)}
+.ic[data-a=pulse]{--k:ic-pulse; --t:.7s; --e:ease-in-out}
+.ic[data-a=pop]{--k:ic-pop; --t:.5s; --e:cubic-bezier(.3,1.4,.5,1); --s:.08s}
+.ic[data-a=nudge]{--k:ic-nudge; --t:.7s; --e:ease-in-out}
+.ic[data-a=ring]{--k:ic-ring; --t:.9s; --e:ease-in-out}
+.ic[data-a=lift]{--k:ic-lift; --t:.8s; --e:ease-in-out}
+.ic[data-a=shake]{--k:ic-shake; --t:.5s; --e:ease-in-out}
+.ic[data-a=waves]{--k:ic-waves; --t:.9s; --e:ease-out; --s:.08s}
+.ic[data-a=turn]{--k:ic-turn; --t:.7s; --e:cubic-bezier(.4,0,.2,1)}
+.ic[data-a=flip]{--k:ic-flip; --t:.6s; --e:ease-in-out}
+/* Once: on hover or keyboard focus of an enabled button, or when iconPlay()
+   adds .play. A disabled button stays still — moving would suggest it works. */
+.ic.play .m,
+:is(button,[role=button]):not(:disabled):is(:hover,:focus-visible) .ic .m{
+  animation:var(--k) var(--t) var(--e) calc(var(--i, 0) * var(--s, 0s)) both}
+/* The upload arrow keeps nudging while a file is held over the drop zone. */
+.drop.over .ic .m.m{animation:var(--k) var(--t) var(--e) infinite both}
+@keyframes ic-draw{from{stroke-dasharray:1 2; stroke-dashoffset:1} to{stroke-dasharray:1 2; stroke-dashoffset:0}}
+@keyframes ic-spin{to{transform:rotate(360deg)}}
+@keyframes ic-pulse{50%{transform:scale(1.18)}}
+@keyframes ic-pop{0%{transform:scale(0); opacity:0} 60%{transform:scale(1.12); opacity:1} 100%{transform:scale(1)}}
+@keyframes ic-nudge{
+  40%{transform:translate(calc(var(--dx,0) * 3px), calc(var(--dy,-1) * 3px))}
+  70%{transform:translate(calc(var(--dx,0) * -.8px), calc(var(--dy,-1) * -.8px))}}
+@keyframes ic-ring{15%{transform:rotate(14deg)} 30%{transform:rotate(-12deg)} 45%{transform:rotate(8deg)} 60%{transform:rotate(-5deg)} 75%{transform:rotate(2deg)}}
+@keyframes ic-lift{40%{transform:translateY(-2px) rotate(-4deg)}}
+@keyframes ic-shake{20%{transform:translateX(-2px)} 40%{transform:translateX(2px)} 60%{transform:translateX(-1.5px)} 80%{transform:translateX(1px)}}
+@keyframes ic-waves{0%{transform:scaleY(1)} 35%{transform:scaleY(.35)} 70%{transform:scaleY(1.1)} 100%{transform:scaleY(1)}}
+@keyframes ic-turn{40%{transform:rotate(calc(var(--dx,1) * 50deg))} 75%{transform:rotate(calc(var(--dx,1) * -8deg))}}
+@keyframes ic-flip{50%{transform:scaleX(-1)}}
+.ic[data-a=waves] .m{transform-box:fill-box; transform-origin:center}
+/* A tab's icon sits before its name. The gear tab already lays itself out. */
+.tab .ic:not([width]){margin-right:6px}
+/* The tick that draws itself on an export button when the file has been handed
+   over, then goes away on its own. */
+.btn .donemark{color:var(--good); stroke-width:2.6}
+/* The coloured pictures on the export cards lift a little when you point at
+   the card, the way the line icons do on their buttons. */
+.exp .expicon{transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.exp:hover .expicon{transform:translateY(-2px) rotate(-4deg)}
+
 /* ---------- drop zone ---------- */
 .drop{
   border:1.5px dashed var(--line); border-radius:10px; background:var(--surface-2);
@@ -1354,7 +1413,7 @@ try {
            get BACK to something that works after an experiment went sideways as
            it is to show a first-time visitor what the thing does. -->
       <button class="btn ghost mini" id="demoBtn" style="width:auto"
-              title="A short recorded line and a drawn face, so there is something to look at">Demo</button>
+              title="A short recorded line and a drawn face, so there is something to look at"><i data-icon="sparkles" data-anim="pop" data-parts="1,2,3,4"></i><span id="demoLabel">Demo</span></button>
       <label class="check" style="font-size:11.5px"><input type="checkbox" id="checkerToggle" checked><span>Checkerboard</span></label>
     </header>
     <!-- Picture first. The file rows used to sit above it, which meant the
@@ -1486,7 +1545,7 @@ try {
                be a second press on a button that only appeared once a split
                point had been put down — two steps and a concept for the one
                thing an editor does constantly. -->
-          <button class="btn mini" id="trimSplit" style="width:auto" title="Cut the clip in two at the playhead (B)">Split</button>
+          <button class="btn mini" id="trimSplit" style="width:auto" title="Cut the clip in two at the playhead (B)"><i data-icon="scissors" data-anim="pulse"></i>Split</button>
           <button class="btn ghost mini" id="trimMark" title="Drop a marker where the playhead is (M). A marker is a bookmark — it cuts nothing">+ Marker</button>
           <button class="btn ghost mini" id="trimAuto" title="Drop a marker in every pause the analyser found">Find the pauses</button>
           <button class="btn mini" id="trimCommit" style="width:auto" hidden>Split at markers</button>
@@ -1526,9 +1585,9 @@ try {
 
 <div class="maincol">
 <nav class="tabs" role="tablist" aria-label="Controls">
-  <button class="tab" id="tabBtn-inputs" role="tab" aria-controls="tab-inputs" aria-selected="true">Input</button>
-  <button class="tab" id="tabBtn-mouth" role="tab" aria-controls="tab-mouth" aria-selected="false">Mouth</button>
-  <button class="tab" id="tabBtn-export" role="tab" aria-controls="tab-export" aria-selected="false">Export</button>
+  <button class="tab" id="tabBtn-inputs" role="tab" aria-controls="tab-inputs" aria-selected="true"><i data-icon="audio-lines" data-anim="waves"></i>Input</button>
+  <button class="tab" id="tabBtn-mouth" role="tab" aria-controls="tab-mouth" aria-selected="false"><i data-icon="face-slightly-smiling" data-anim="draw" data-parts="2"></i>Mouth</button>
+  <button class="tab" id="tabBtn-export" role="tab" aria-controls="tab-export" aria-selected="false"><i data-icon="download" data-anim="nudge" data-dir="0,1" data-parts="1,3"></i>Export</button>
   <!-- The gear sits at the far right, away from the three tabs the work runs
        through. What is in it is set once and left alone. -->
   <span class="tabgap"></span>
@@ -1564,7 +1623,7 @@ try {
                  with one line it is the play button. -->
             <button class="btn ghost mini" id="playAllBtn" type="button" aria-pressed="false"
                     title="Play every line in order, from the top" hidden>Play all</button>
-            <button class="btn ghost mini" id="queueAdd" type="button">Add more</button>
+            <button class="btn ghost mini" id="queueAdd" type="button"><i data-icon="plus" data-anim="pop"></i>Add more</button>
             <button class="btn ghost mini" id="queueClear" type="button">Clear all</button>
           </div>
           <div class="queue" id="queue"></div>
@@ -1627,7 +1686,7 @@ try {
             <button class="btn ghost mini" id="plateDrop" style="width:auto">Remove</button>
           </div>
           <div class="puppetadd" id="puppetAddRow" hidden>
-            <button class="btn ghost mini" id="puppetPick" style="width:auto">Add a puppet…</button>
+            <button class="btn ghost mini" id="puppetPick" style="width:auto"><i data-icon="image-plus" data-anim="lift"></i>Add a puppet…</button>
             <input type="file" id="puppetInput" accept="image/*,video/*" hidden>
             <span class="hint">A photo, a drawing or a video to put the mouth on. Add more than
                   one and they become a cast you can deal round the clips.</span>
@@ -1813,7 +1872,7 @@ try {
           <div class="styles" id="lipsets"></div>
           <p class="hint" id="lipsStatus"></p>
           <div class="row">
-            <button class="btn ghost" id="lipsPick" style="width:auto">Use my own lips…</button>
+            <button class="btn ghost" id="lipsPick" style="width:auto"><i data-icon="folder-open" data-anim="lift"></i>Use my own lips…</button>
             <input type="file" id="lipsInput" webkitdirectory directory multiple hidden>
             <button class="btn ghost" id="lipsRemap" style="width:auto" disabled
                     title="Say which picture belongs to which of the nine shapes">Match pictures to shapes…</button>
@@ -2999,7 +3058,7 @@ const VIDEO_CODECS = {
    Semantic versioning: patch for a fix, minor for something new that breaks
    nothing, major for a change to how existing work behaves. Bump it here and
    nowhere else. */
-const APP_VERSION = '1.14.1';
+const APP_VERSION = '1.15.0';   // 1.15.0, 10 December 2026: animated icons
 
 const VIS = ['X', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
@@ -5070,6 +5129,120 @@ function toast(msg, ms = 2600) {
   toast._t = setTimeout(() => el.classList.remove('on'), ms);
 }
 
+/* ---------------------------------------------------------- animated icons
+   The movement itself is all in the stylesheet (look for "animated icons"
+   there); these few functions only put the icons in place and say when one
+   should play. Two kinds of icon go through here:
+
+   - new ones, written in the markup as <i data-icon="plus" data-anim="pop">
+     and swapped for the drawing below by drawIcons() at start-up;
+   - the app's own drawn icons, which keep their shapes and are given a
+     movement by animateIcon() in wireIcons().
+
+   The shapes below are Lucide icons (lucide.dev, v1.89.0, ISC licence —
+   the notice is in THIRD-PARTY-NOTICES.md). Each is the inside of a 24×24
+   drawing; only the ones the page uses are here. */
+const ICON_SHAPES = {
+  'sparkles': '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
+  'audio-lines': '<path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>',
+  'face-slightly-smiling': '<path d="M15 10V9"/><path d="M16.472 15a6 6 0 0 1-8.943 0"/><path d="M9 10V9"/><circle cx="12" cy="12" r="10"/>',
+  'download': '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+  'scissors': '<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
+  'plus': '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  'image-plus': '<path d="M16 5h6"/><path d="M19 2v6"/><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/>',
+  'folder-open': '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>',
+  'check': '<path d="M20 6 9 17l-5-5"/>'
+};
+
+/** The SVG text for one icon. anim is the movement's name in the stylesheet;
+    parts lists which shapes move (counting from 1) when only some should — the
+    smile on a face, the arrow on a tray; dir is the direction of a nudge or a
+    turn, as 'x,y'; origin is what a turn or swing pivots on. */
+function icon(name, anim = '', o = {}) {
+  const els = (ICON_SHAPES[name] || '').match(/<[^>]+>/g) || [];
+  const parts = o.parts ? new Set(o.parts) : null;
+  const [dx, dy] = (o.dir || '0,-1').split(',');
+  const inner = els.map((e, i) => e.replace(/^<(\w+)/,
+    `<$1 pathLength="1" style="--i:${i}"${!parts || parts.has(i + 1) ? ' class="m"' : ''}`)).join('');
+  return `<svg class="ic ${o.cls || ''}" data-a="${anim}" data-o="${o.origin || (parts ? 'part' : '')}"` +
+    ` style="--dx:${dx};--dy:${dy}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"` +
+    ` stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+}
+
+/** Swap every <i data-icon> placeholder for its drawing. */
+function drawIcons(root = document) {
+  root.querySelectorAll('i[data-icon]').forEach(i => {
+    i.outerHTML = icon(i.dataset.icon, i.dataset.anim, {
+      parts: i.dataset.parts && i.dataset.parts.split(',').map(Number),
+      dir: i.dataset.dir, origin: i.dataset.origin, cls: i.className
+    });
+  });
+}
+
+/** Give one of the app's own drawn icons a movement without touching its
+    shape. Drawings not on the 24-pixel grid turn about their own middles,
+    because the stylesheet's pivot points are measured on that grid. */
+function animateIcon(svg, anim, o = {}) {
+  if (!svg) return;
+  const parts = o.parts ? new Set(o.parts) : null;
+  [...svg.children].filter(e => /^(path|circle|rect|line|polyline|polygon|ellipse)$/.test(e.tagName))
+    .forEach((e, i) => {
+      e.setAttribute('pathLength', '1');
+      e.style.setProperty('--i', i);
+      if (!parts || parts.has(i + 1)) e.classList.add('m');
+    });
+  svg.classList.add('ic');
+  svg.dataset.a = anim;
+  const grid = (svg.getAttribute('viewBox') || '0 0 24 24').split(/\s+/)[2];
+  svg.dataset.o = o.origin || (parts || grid !== '24' ? 'part' : '');
+  if (o.dir) {
+    const [dx, dy] = o.dir.split(',');
+    svg.style.setProperty('--dx', dx); svg.style.setProperty('--dy', dy);
+  }
+}
+
+/** Play an icon once — pass the icon, or a button with one in it. The class
+    comes off and goes back on, with a forced layout between, because adding a
+    class that is already there would not start the movement again. */
+function iconPlay(el) {
+  const s = el && (el.matches && el.matches('svg.ic') ? el : el.querySelector && el.querySelector('svg.ic'));
+  if (!s) return;
+  s.classList.remove('play');
+  void s.getBoundingClientRect();
+  s.classList.add('play');
+}
+
+/** A green tick that draws itself at the front of an export button once the
+    file has been handed to the browser, and takes itself away again. It is
+    added after the export has finished, so the label rewrite that happens when
+    the buttons are re-enabled cannot wipe it the moment it appears. */
+function markDone(btn) {
+  if (!btn) return;
+  const old = btn.querySelector('.donemark');
+  if (old) old.remove();
+  btn.insertAdjacentHTML('afterbegin', icon('check', 'draw', { cls: 'donemark play' }));
+  clearTimeout(btn._doneT);
+  btn._doneT = setTimeout(() => { const m = btn.querySelector('.donemark'); if (m) m.remove(); }, 2600);
+}
+
+/** Start-up: draw the new icons and give the existing ones their movements. */
+function wireIcons() {
+  drawIcons();
+  const svgIn = (id, sel = 'svg') => { const b = $(id); return b && b.querySelector(sel); };
+  ['stageUndo', 'timeUndo', 'undoBtn'].forEach(id => animateIcon(svgIn(id), 'turn', { dir: '-1,0' }));
+  ['stageRedo', 'timeRedo', 'redoBtn'].forEach(id => animateIcon(svgIn(id), 'turn', { dir: '1,0' }));
+  ['flipLips', 'plateFlip'].forEach(id => animateIcon(svgIn(id), 'flip'));
+  animateIcon(svgIn('themeToggle', '.t-sun'), 'spin');
+  animateIcon(svgIn('themeToggle', '.t-moon'), 'ring');
+  animateIcon(svgIn('tabBtn-settings'), 'spin');
+  animateIcon(svgIn('eraseBtn'), 'shake');
+  animateIcon(svgIn('clearBtn'), 'turn', { dir: '1,0' });
+  animateIcon(svgIn('loopBtn'), 'spin');
+  // The drop zone's arrow nudges up, and keeps nudging while a file is held
+  // over it; the tray under the arrow stays put.
+  animateIcon(svgIn('drop'), 'nudge', { parts: [1], origin: 'top', dir: '0,-1' });
+}
+
 const fmtTime = s => {
   s = Math.max(0, s);
   const m = Math.floor(s / 60);
@@ -6992,7 +7165,9 @@ function syncDemoBtn() {
   const b = $('demoBtn');
   if (!b) return;
   const own = queue.clips.length > 0 && !demoIsLoaded();
-  b.textContent = own ? 'Restore demo' : 'Demo';
+  // The words live in their own span so the sparkle icon in front of them
+  // survives the change between "Demo" and "Restore demo".
+  ($('demoLabel') || b).textContent = own ? 'Restore demo' : 'Demo';
   b.title = own
     ? 'Clear what is loaded and put the demo clip and face back'
     : 'A short recorded line and a drawn face, so there is something to look at';
@@ -11954,6 +12129,9 @@ function showTab(name) {
   // Changing tabs still changes this column's width on some screens, so the
   // sheet is re-measured on the way in rather than left a sliver.
   sizeSheetPane(); layoutSheet(); drawSheet(); drawOverview();
+  // The tab's icon plays as it opens, however it was opened — a click, the
+  // keyboard, or an export switching to its own tab.
+  iconPlay($('tabBtn-' + name));
 }
 
 /** One listener, in the capture phase, so nothing can swallow it on the way
@@ -12860,6 +13038,7 @@ function setLooping(on) {
   player.loop = looping && !isTrimmed();
   const b = $('loopBtn');
   if (b) b.setAttribute('aria-pressed', looping ? 'true' : 'false');
+  if (b && looping) iconPlay(b);          // the arrows go round once as it turns on
 }
 
 /* ---- playing the whole conversation -------------------------------------
@@ -13366,9 +13545,15 @@ async function emit(sink, zipName, folder, files) {
   await deliver(zipName, makeZip(files));
 }
 
+/** How many files have been handed over so far. An export button compares it
+    before and after a run to know whether anything was actually saved, which
+    is what earns the button its tick. */
+let deliveredCount = 0;
+
 async function deliver(filename, data, mime) {
   if (download.mode === 'artifact') {
     await download.api.save({ filename, data: data instanceof Blob ? data : data });
+    deliveredCount++;
     return;
   }
   const blob = data instanceof Blob ? data : new Blob([data], { type: mime || 'application/octet-stream' });
@@ -13376,6 +13561,7 @@ async function deliver(filename, data, mime) {
   const a = document.createElement('a');
   a.href = url; a.download = filename;
   document.body.appendChild(a); a.click(); a.remove();
+  deliveredCount++;
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
@@ -17104,6 +17290,7 @@ function buildLegend() {
 /* ------------------------------------------------------------------ wiring */
 
 function wire() {
+  wireIcons();
   const drop = $('drop'), input = $('fileInput');
   drop.onclick = () => input.click();
   drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } };
@@ -17987,7 +18174,13 @@ function wire() {
   // as their first parameter, and a DOM handler would hand them the click event.
   Object.keys(EXPORT_CARDS).forEach(key => {
     const b = $(EXPORT_CARDS[key].btn);
-    if (b) b.onclick = () => runExport(key);
+    // The tick only goes up if a file really came out: a failed or stopped
+    // run hands nothing to deliver(), so the count does not move.
+    if (b) b.onclick = async () => {
+      const before = deliveredCount;
+      await runExport(key);
+      if (deliveredCount > before && !batchAbort) markDone(b);
+    };
   });
   $('fcpSize').onchange = updateEstimates;
   $('ovFps').onchange = updateEstimates;
